@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Captain Cool — IPL AI Strategist</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon-blue: #00d4ff;
+    --neon-orange: #ff6b00;
+    --neon-green: #00ff88;
+    --neon-pink: #ff0080;
+    --dark-bg: #050810;
+    --card-bg: #0a0f1e;
+    --card-border: #1a2540;
+    --text-primary: #e8f0ff;
+    --text-muted: #5a7090;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark-bg);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .stadium-bg {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 40% at 50% 100%, rgba(0,212,255,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 30% at 20% 50%, rgba(255,107,0,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 30% at 80% 50%, rgba(0,255,136,0.03) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .scanlines {
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,212,255,0.015) 2px, rgba(0,212,255,0.015) 4px);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .container {
+    position: relative;
+    z-index: 2;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding-top: 1rem;
+  }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.25);
+    border-radius: 50px;
+    padding: 6px 20px;
+    margin-bottom: 1.5rem;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--neon-blue);
+  }
+
+  .logo-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--neon-blue);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    letter-spacing: -1px;
+    line-height: 1;
+    background: linear-gradient(135deg, #ffffff 0%, var(--neon-blue) 50%, var(--neon-orange) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.75rem;
+  }
+
+  .subtitle {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* MATCH INPUT FORM */
+  .form-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .form-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--neon-blue), var(--neon-orange), transparent);
+  }
+
+  .form-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--neon-blue);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .form-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--card-border), transparent);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  input, select, textarea {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    transition: border-color 0.2s, background 0.2s;
+    outline: none;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--neon-blue);
+    background: rgba(0,212,255,0.05);
+  }
+
+  select option { background: #0a0f1e; }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+  }
+
+  .checkbox-row input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: var(--neon-blue);
+    padding: 0;
+  }
+
+  .checkbox-row span {
+    font-size: 13px;
+    color: var(--text-primary);
+  }
+
+  /* ANALYZE BUTTON */
+  .btn-analyze {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(255,107,0,0.15));
+    border: 1px solid rgba(0,212,255,0.4);
+    border-radius: 12px;
+    color: white;
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-analyze:hover:not(:disabled) {
+    background: linear-gradient(135deg, rgba(0,212,255,0.25), rgba(255,107,0,0.25));
+    border-color: var(--neon-blue);
+    transform: translateY(-1px);
+  }
+
+  .btn-analyze:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* LOADING */
+  .loading-panel {
+    display: none;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 3rem 2rem;
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .loading-panel.active { display: block; }
+
+  .spinner {
+    width: 60px; height: 60px;
+    border: 2px solid var(--card-border);
+    border-top-color: var(--neon-blue);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1.5rem;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-steps { list-style: none; text-align: left; max-width: 300px; margin: 0 auto; }
+
+  .loading-steps li {
+    padding: 8px 0;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: color 0.3s;
+  }
+
+  .loading-steps li.done { color: var(--neon-green); }
+  .loading-steps li.active { color: var(--neon-blue); }
+
+  .step-icon { font-size: 1.1rem; min-width: 20px; }
+
+  /* OUTPUT SECTION */
+  .output-section { display: none; }
+  .output-section.active { display: block; }
+
+  /* SCOREBOARD */
+  .scoreboard {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scoreboard::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--neon-orange), var(--neon-blue));
+  }
+
+  .score-main {
+    font-family: 'Orbitron', monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    color: white;
+  }
+
+  .score-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .score-stat {
+    text-align: center;
+  }
+
+  .score-number {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--neon-blue);
+  }
+
+  .win-prob {
+    font-family: 'Orbitron', monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--neon-green);
+  }
+
+  /* DECISION CARD */
+  .decision-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .decision-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--neon-blue);
+  }
+
+  /* DEBATE SECTION */
+  .debate-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (max-width: 640px) { .debate-grid { grid-template-columns: 1fr; } }
+
+  .debate-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .strategist-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--neon-orange);
+  }
+
+  .advocate-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--neon-pink);
+  }
+
+  .agent-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 14px;
+    border-radius: 50px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+
+  .badge-strategist {
+    background: rgba(255,107,0,0.15);
+    border: 1px solid rgba(255,107,0,0.3);
+    color: var(--neon-orange);
+  }
+
+  .badge-advocate {
+    background: rgba(255,0,128,0.15);
+    border: 1px solid rgba(255,0,128,0.3);
+    color: var(--neon-pink);
+  }
+
+  .badge-analyst {
+    background: rgba(0,255,136,0.1);
+    border: 1px solid rgba(0,255,136,0.25);
+    color: var(--neon-green);
+  }
+
+  .badge-final {
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--neon-blue);
+  }
+
+  .agent-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #a0b4cc;
+  }
+
+  /* COMMENTARY CARD */
+  .commentary-card {
+    background: linear-gradient(135deg, rgba(0,212,255,0.05), rgba(255,107,0,0.05));
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .commentary-card::before {
+    content: '"';
+    position: absolute;
+    top: -20px; left: 20px;
+    font-size: 120px;
+    font-family: 'Orbitron', monospace;
+    color: rgba(0,212,255,0.06);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .commentary-text {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: var(--text-primary);
+    font-weight: 400;
+  }
+
+  /* SECTION LABELS */
+  .section-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--card-border), transparent);
+  }
+
+  .section-label.blue { color: var(--neon-blue); }
+  .section-label.orange { color: var(--neon-orange); }
+  .section-label.green { color: var(--neon-green); }
+
+  /* FULL WIDTH DEBATE CARD */
+  .full-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .final-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+  }
+
+  .analyst-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--neon-green);
+  }
+
+  /* RESET BTN */
+  .btn-reset {
+    background: transparent;
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    color: var(--text-muted);
+    padding: 10px 24px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 1rem;
+  }
+
+  .btn-reset:hover {
+    border-color: var(--neon-blue);
+    color: var(--neon-blue);
+  }
+
+  /* ERROR */
+  .error-card {
+    background: rgba(255,50,50,0.08);
+    border: 1px solid rgba(255,50,50,0.3);
+    border-radius: 12px;
+    padding: 1.5rem;
+    color: #ff8080;
+    font-size: 14px;
+    display: none;
+    margin-bottom: 1.5rem;
+  }
+
+  .error-card.active { display: block; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 3rem 0 2rem;
+    color: var(--text-muted);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<div class="stadium-bg"></div>
+<div class="scanlines"></div>
+
+<div class="container">
+
+  <div class="header">
+    <div class="logo-badge">
+      <div class="logo-dot"></div>
+      Powered by Google Gemini
+    </div>
+    <h1>CAPTAIN COOL</h1>
+    <p class="subtitle">Multi-Agent IPL Match Strategist</p>
+  </div>
+
+  <!-- INPUT FORM -->
+  <div class="form-card" id="formSection">
+    <div class="form-title">Match State Input</div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Batting Team</label>
+        <input type="text" id="batting_team" value="Mumbai Indians" placeholder="e.g. Mumbai Indians">
+      </div>
+      <div class="form-group">
+        <label>Bowling Team</label>
+        <input type="text" id="bowling_team" value="Chennai Super Kings" placeholder="e.g. Chennai Super Kings">
+      </div>
+      <div class="form-group">
+        <label>Current Score</label>
+        <input type="text" id="score" value="142/4" placeholder="e.g. 142/4">
+      </div>
+      <div class="form-group">
+        <label>Target (2nd Innings)</label>
+        <input type="number" id="target" value="185" placeholder="185">
+      </div>
+      <div class="form-group">
+        <label>Runs Needed</label>
+        <input type="number" id="runs_needed" value="43" placeholder="43">
+      </div>
+      <div class="form-group">
+        <label>Balls Remaining</label>
+        <input type="number" id="balls_remaining" value="29" placeholder="29">
+      </div>
+      <div class="form-group">
+        <label>Wickets Remaining</label>
+        <input type="number" id="wickets_remaining" value="6" placeholder="6">
+      </div>
+      <div class="form-group">
+        <label>Innings</label>
+        <select id="innings">
+          <option value="1">1st Innings</option>
+          <option value="2" selected>2nd Innings</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Over</label>
+        <input type="number" id="over" value="15" placeholder="15">
+      </div>
+      <div class="form-group">
+        <label>Ball</label>
+        <input type="number" id="ball" value="2" placeholder="2">
+      </div>
+      <div class="form-group">
+        <label>Striker (Batsman)</label>
+        <input type="text" id="striker" value="Hardik Pandya" placeholder="e.g. Hardik Pandya">
+      </div>
+      <div class="form-group">
+        <label>Non-Striker</label>
+        <input type="text" id="non_striker" value="Tim David" placeholder="e.g. Tim David">
+      </div>
+      <div class="form-group">
+        <label>Venue</label>
+        <input type="text" id="venue" value="Wankhede Stadium" placeholder="e.g. Wankhede Stadium">
+      </div>
+      <div class="form-group">
+        <label>Pitch Conditions</label>
+        <input type="text" id="pitch" value="flat with dew setting in" placeholder="e.g. turning, flat, two-paced">
+      </div>
+      <div class="form-group">
+        <label>Powerplay Score</label>
+        <input type="text" id="powerplay_score" value="58/1" placeholder="e.g. 58/1">
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+      <div class="checkbox-row">
+        <input type="checkbox" id="impact_player" checked>
+        <span>Impact Player Available</span>
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="timeout_used">
+        <span>Strategic Timeout Used</span>
+      </div>
+    </div>
+
+    <button class="btn-analyze" id="analyzeBtn" onclick="runAnalysis()">
+      ⚡ ANALYZE MATCH
+    </button>
+  </div>
+
+  <!-- ERROR -->
+  <div class="error-card" id="errorCard">
+    <strong>Connection Error:</strong> <span id="errorMsg"></span>
+    <br><br>Make sure your Python server is running: <code style="background:rgba(255,255,255,0.1);padding:2px 8px;border-radius:4px;">uvicorn server:app --reload</code>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-panel" id="loadingPanel">
+    <div class="spinner"></div>
+    <ul class="loading-steps" id="loadingSteps">
+      <li id="step1"><span class="step-icon">📊</span> Stats Analyst processing...</li>
+      <li id="step2"><span class="step-icon">🧠</span> Strategist forming decision...</li>
+      <li id="step3"><span class="step-icon">😈</span> Devil's Advocate challenging...</li>
+      <li id="step4"><span class="step-icon">🔄</span> Strategist revising call...</li>
+      <li id="step5"><span class="step-icon">🎙️</span> Commentator presenting...</li>
+    </ul>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="output-section" id="outputSection">
+
+    <!-- Scoreboard -->
+    <div class="scoreboard" id="scoreboardEl">
+      <div class="score-stat">
+        <div class="score-label">Match</div>
+        <div class="score-main" id="out_matchup">MI vs CSK</div>
+      </div>
+      <div class="score-stat">
+        <div class="score-label">Score</div>
+        <div class="score-number" id="out_score">—</div>
+      </div>
+      <div class="score-stat">
+        <div class="score-label">Need</div>
+        <div class="score-number" id="out_need">— off —</div>
+      </div>
+      <div class="score-stat">
+        <div class="score-label">Win Probability</div>
+        <div class="win-prob" id="out_winprob">—%</div>
+      </div>
+    </div>
+
+    <!-- Stats Analyst -->
+    <div class="section-label green">Stats Analyst Report</div>
+    <div class="full-card analyst-card">
+      <div class="agent-badge badge-analyst">Agent 1 — Stats Analyst</div>
+      <div class="agent-text" id="out_analyst">—</div>
+    </div>
+
+    <!-- Debate Grid -->
+    <div class="section-label orange">Internal Debate</div>
+    <div class="debate-grid">
+      <div class="debate-card strategist-card">
+        <div class="agent-badge badge-strategist">Agent 2 — Strategist</div>
+        <div class="agent-text" id="out_strategist">—</div>
+      </div>
+      <div class="debate-card advocate-card">
+        <div class="agent-badge badge-advocate">Agent 3 — Devil's Advocate</div>
+        <div class="agent-text" id="out_advocate">—</div>
+      </div>
+    </div>
+
+    <!-- Final Decision -->
+    <div class="section-label blue">Final Call</div>
+    <div class="full-card final-card">
+      <div class="agent-badge badge-final">Captain's Revised Decision</div>
+      <div class="agent-text" id="out_final">—</div>
+    </div>
+
+    <!-- Commentary -->
+    <div class="section-label blue">Live Commentary</div>
+    <div class="commentary-card">
+      <div class="agent-badge badge-final">Agent 4 — Match Commentator</div>
+      <div class="commentary-text" id="out_commentary">—</div>
+    </div>
+
+    <div style="text-align:center;">
+      <button class="btn-reset" onclick="resetUI()">← Analyze Another Over</button>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    Captain Cool &nbsp;·&nbsp; Built on Google Gemini 2.5 &nbsp;·&nbsp; Multi-Agent IPL Strategist
+  </div>
+
+</div>
+
+<script>
+const API_URL = 'http://localhost:8000/analyze';
+
+function getMatchState() {
+  return {
+    innings: parseInt(document.getElementById('innings').value),
+    over: parseInt(document.getElementById('over').value),
+    ball: parseInt(document.getElementById('ball').value),
+    batting_team: document.getElementById('batting_team').value,
+    bowling_team: document.getElementById('bowling_team').value,
+    score: document.getElementById('score').value,
+    target: parseInt(document.getElementById('target').value),
+    runs_needed: parseInt(document.getElementById('runs_needed').value),
+    balls_remaining: parseInt(document.getElementById('balls_remaining').value),
+    wickets_remaining: parseInt(document.getElementById('wickets_remaining').value),
+    striker: document.getElementById('striker').value,
+    non_striker: document.getElementById('non_striker').value,
+    pitch: document.getElementById('pitch').value,
+    venue: document.getElementById('venue').value,
+    powerplay_score: document.getElementById('powerplay_score').value,
+    impact_player_available: document.getElementById('impact_player').checked,
+    strategic_timeout_used: document.getElementById('timeout_used').checked,
+    bowlers: {}
+  };
+}
+
+async function animateLoadingSteps() {
+  const steps = ['step1','step2','step3','step4','step5'];
+  const delays = [800, 2000, 3500, 5000, 6500];
+  steps.forEach((id, i) => {
+    setTimeout(() => {
+      if (i > 0) document.getElementById(steps[i-1]).classList.replace('active','done');
+      document.getElementById(id).classList.add('active');
+    }, delays[i]);
+  });
+}
+
+async function runAnalysis() {
+  const btn = document.getElementById('analyzeBtn');
+  const loading = document.getElementById('loadingPanel');
+  const output = document.getElementById('outputSection');
+  const errorCard = document.getElementById('errorCard');
+
+  btn.disabled = true;
+  errorCard.classList.remove('active');
+  output.classList.remove('active');
+  loading.classList.add('active');
+
+  ['step1','step2','step3','step4','step5'].forEach(id => {
+    document.getElementById(id).className = '';
+  });
+
+  animateLoadingSteps();
+
+  const matchState = getMatchState();
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(matchState)
+    });
+
+    if (!res.ok) throw new Error(`Server error: ${res.status}`);
+    const data = await res.json();
+
+    loading.classList.remove('active');
+    populateOutput(matchState, data);
+    output.classList.add('active');
+
+    document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth' });
+
+  } catch (err) {
+    loading.classList.remove('active');
+    document.getElementById('errorMsg').textContent = err.message;
+    errorCard.classList.add('active');
+    btn.disabled = false;
+  }
+}
+
+function populateOutput(state, data) {
+  const rrr = state.balls_remaining > 0
+    ? ((state.runs_needed / state.balls_remaining) * 6).toFixed(1)
+    : '—';
+
+  document.getElementById('out_matchup').textContent =
+    `${state.batting_team.split(' ').map(w=>w[0]).join('')} vs ${state.bowling_team.split(' ').map(w=>w[0]).join('')}`;
+  document.getElementById('out_score').textContent = state.score;
+  document.getElementById('out_need').textContent =
+    `${state.runs_needed} off ${state.balls_remaining} balls`;
+
+  const wpMatch = (data.analyst_report || '').match(/(\d+)%/);
+  document.getElementById('out_winprob').textContent = wpMatch ? wpMatch[1] + '%' : '~55%';
+
+  document.getElementById('out_analyst').textContent = data.analyst_report || '—';
+  document.getElementById('out_strategist').textContent = data.initial_decision || '—';
+  document.getElementById('out_advocate').textContent = data.challenge || '—';
+  document.getElementById('out_final').textContent = data.final_decision || '—';
+  document.getElementById('out_commentary').textContent = data.commentary || '—';
+}
+
+function resetUI() {
+  document.getElementById('outputSection').classList.remove('active');
+  document.getElementById('analyzeBtn').disabled = false;
+  document.getElementById('formSection').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
